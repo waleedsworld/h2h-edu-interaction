@@ -23,8 +23,11 @@ export const STRINGS = {
     language: "زبان",
     micDenied: "مائیکروفون کی اجازت نہیں ملی — ڈیمو موڈ آن ہے۔",
     micOn: "مائیکروفون آن — بولیں اور پینلز کو روشن ہوتے دیکھیں۔",
+    micRequesting: "مائیکروفون تک رسائی مانگی جا رہی ہے…",
+    micUnsupported: "اس براؤزر میں مائیکروفون دستیاب نہیں۔",
     listening: "سن رہا ہے",
     user: "صارف",
+    learnersOnScreen: (n: number) => `${n} طالبِ علم موجود ہیں`,
   },
   en: {
     dir: "ltr" as const,
@@ -48,8 +51,11 @@ export const STRINGS = {
     language: "Language",
     micDenied: "Microphone permission denied — falling back to demo mode.",
     micOn: "Mic is live — speak and watch the panels glow.",
+    micRequesting: "Requesting microphone access…",
+    micUnsupported: "Microphone isn't available in this browser.",
     listening: "Listening",
     user: "Learner",
+    learnersOnScreen: (n: number) => `${n} ${n === 1 ? "learner" : "learners"} on screen`,
   },
 } as const;
 
