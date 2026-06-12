@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { STRINGS, type Lang } from "@/lib/i18n";
 import { useMicLevel } from "@/hooks/use-mic-level";
 import SettingsPanel, { type AudioMode } from "@/components/SettingsPanel";
+import { useExperiment } from "@/hooks/use-experiment";
+import { EXPERIMENTS } from "@/lib/experiments";
 
 interface UserPanel {
   id: number;
@@ -40,6 +42,9 @@ const Index = () => {
 
   const t = STRINGS[lang];
 
+  // A/B: does an always-visible "add learner" label lift panel creation?
+  const ctaExp = useExperiment(EXPERIMENTS.ADD_CTA_LABEL);
+
   const [users, setUsers] = useState<UserPanel[]>([]);
   const [screen, setScreen] = useState({
     width: typeof window !== "undefined" ? window.innerWidth : 1024,
@@ -47,6 +52,14 @@ const Index = () => {
   });
 
   const maxUsers = Math.max(1, Math.floor((screen.width * screen.height) / (MIN_ICON * MIN_ICON)));
+
+  // Record the visitor's exposure to the CTA experiment once, on first paint.
+  const exposed = useRef(false);
+  useEffect(() => {
+    if (exposed.current) return;
+    exposed.current = true;
+    ctaExp.exposure();
+  }, [ctaExp]);
 
   // Keep the document direction in sync with the chosen language.
   useEffect(() => {
@@ -102,9 +115,11 @@ const Index = () => {
         return prev;
       }
       toast(t.userAdded);
+      // A/B conversion: a learner panel was actually created.
+      ctaExp.convert({ count: prev.length + 1 });
       return [...prev, { id: (prev[prev.length - 1]?.id ?? 0) + 1, audioLevel: 0 }];
     });
-  }, [maxUsers, t.userLimit, t.userAdded]);
+  }, [maxUsers, t.userLimit, t.userAdded, ctaExp]);
 
   const removeUser = useCallback(() => {
     setUsers((prev) => {
@@ -207,7 +222,9 @@ const Index = () => {
               aria-label={t.addUser}
             >
               <Plus className="h-5 w-5" aria-hidden />
-              <span className="hidden sm:inline">{t.addUser}</span>
+              <span className={ctaExp.isVariant("always") ? "inline" : "hidden sm:inline"}>
+                {t.addUser}
+              </span>
             </Button>
           </div>
         </div>
