@@ -1,11 +1,15 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { User, Settings, Plus, Minus } from "lucide-react";
 import { toast } from "sonner";
 import { STRINGS, type Lang } from "@/lib/i18n";
 import { useMicLevel } from "@/hooks/use-mic-level";
-import SettingsPanel, { type AudioMode } from "@/components/SettingsPanel";
+import { type AudioMode } from "@/components/SettingsPanel";
+
+// The settings sheet is only needed on demand, so keep it out of the
+// initial bundle and load it the first time the user opens it.
+const SettingsPanel = lazy(() => import("@/components/SettingsPanel"));
 
 interface UserPanel {
   id: number;
@@ -37,6 +41,8 @@ const Index = () => {
   const [mode, setMode] = useState<AudioMode>("demo");
   const [sensitivity, setSensitivity] = useState(1.4);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // Defer mounting (and downloading) the settings sheet until first opened.
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
 
   const t = STRINGS[lang];
 
@@ -122,7 +128,10 @@ const Index = () => {
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => setSettingsOpen(true)}
+          onClick={() => {
+            setSettingsLoaded(true);
+            setSettingsOpen(true);
+          }}
           aria-label={t.settings}
           className="text-white hover:bg-white/15 hover:text-white"
         >
@@ -213,18 +222,22 @@ const Index = () => {
         </div>
       </main>
 
-      <SettingsPanel
-        open={settingsOpen}
-        onOpenChange={setSettingsOpen}
-        t={t}
-        lang={lang}
-        onLangChange={setLang}
-        mode={mode}
-        onModeChange={setMode}
-        sensitivity={sensitivity}
-        onSensitivityChange={setSensitivity}
-        micStatus={micStatus}
-      />
+      {settingsLoaded && (
+        <Suspense fallback={null}>
+          <SettingsPanel
+            open={settingsOpen}
+            onOpenChange={setSettingsOpen}
+            t={t}
+            lang={lang}
+            onLangChange={setLang}
+            mode={mode}
+            onModeChange={setMode}
+            sensitivity={sensitivity}
+            onSensitivityChange={setSensitivity}
+            micStatus={micStatus}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };
