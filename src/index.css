@@ -34,7 +34,8 @@
 
   body {
     @apply bg-background text-textColor;
-    font-family: 'Noto Nastaliq Urdu', system-ui, sans-serif;
+    font-family: 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
@@ -43,6 +44,55 @@
   text-align: right;
 }
 
-.panel-transition {
-  transition: all 300ms ease-in-out;
+/* Animatable angle for the rotating "speaking" halo. */
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* Each learner panel. --glow (0..1) is set inline from the live audio level. */
+.speaking-panel {
+  --glow: 0;
+  border-radius: 0.75rem;
+  box-shadow: 0 0 calc(24px * var(--glow)) rgba(0, 109, 119, calc(0.85 * var(--glow)));
+}
+
+/* A conic ring that sweeps around the panel while a voice is active. */
+.speaking-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--angle),
+    #006D77 0deg,
+    #83C5BE 90deg,
+    transparent 200deg,
+    #006D77 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.speaking-panel.is-speaking::before {
+  opacity: 1;
+  animation: spin-angle 1.6s linear infinite;
+}
+
+@keyframes spin-angle {
+  to {
+    --angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speaking-panel.is-speaking::before {
+    animation: none;
+  }
 }
