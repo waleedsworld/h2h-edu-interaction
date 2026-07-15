@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/sheet";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { Mic, Sparkles } from "lucide-react";
+import { Mic, Sparkles, Loader2, AlertCircle } from "lucide-react";
 import type { Lang, Strings } from "@/lib/i18n";
 import type { MicStatus } from "@/hooks/use-mic-level";
 
@@ -66,15 +66,37 @@ const SettingsPanel = ({
                 label={t.demoMode}
               />
             </div>
-            <p className="text-xs text-textColor/60">{t.micHint}</p>
-            {mode === "mic" && micStatus === "live" && (
-              <p className="flex items-center gap-2 text-xs font-medium text-primary">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                </span>
-                {t.listening}…
-              </p>
+            <p className="text-xs text-textColor/75">{t.micHint}</p>
+            {mode === "mic" && (
+              <div role="status" aria-live="polite" className="min-h-[1.25rem]">
+                {micStatus === "requesting" && (
+                  <p className="flex items-center gap-2 text-xs font-medium text-textColor/75">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                    {t.micRequesting}
+                  </p>
+                )}
+                {micStatus === "live" && (
+                  <p className="flex items-center gap-2 text-xs font-medium text-primary">
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+                    </span>
+                    {t.listening}…
+                  </p>
+                )}
+                {micStatus === "denied" && (
+                  <p role="alert" className="flex items-start gap-2 text-xs font-medium text-destructive">
+                    <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+                    {t.micDenied}
+                  </p>
+                )}
+                {micStatus === "unsupported" && (
+                  <p role="alert" className="flex items-start gap-2 text-xs font-medium text-destructive">
+                    <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+                    {t.micUnsupported}
+                  </p>
+                )}
+              </div>
             )}
           </fieldset>
 
@@ -82,7 +104,7 @@ const SettingsPanel = ({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <Label htmlFor="sensitivity">{t.sensitivity}</Label>
-              <span className="text-xs tabular-nums text-textColor/60">{sensitivity.toFixed(1)}×</span>
+              <span className="text-xs tabular-nums text-textColor/70">{sensitivity.toFixed(1)}×</span>
             </div>
             <Slider
               id="sensitivity"
@@ -127,7 +149,7 @@ const ModeCard = ({
     className={`flex flex-col items-center justify-center gap-2 rounded-xl border-2 px-3 py-4 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
       active
         ? "border-primary bg-primary/10 text-primary shadow-sm"
-        : "border-border bg-transparent text-textColor/70 hover:border-primary/40 hover:bg-primary/5"
+        : "border-border bg-transparent text-textColor/80 hover:border-primary/40 hover:bg-primary/5 hover:text-textColor"
     }`}
   >
     {icon}

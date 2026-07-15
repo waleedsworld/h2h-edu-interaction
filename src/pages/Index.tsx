@@ -155,7 +155,7 @@ const Index = () => {
             <p>
               {t.maxUsers}: <span className="tabular-nums font-semibold">{maxUsers}</span>
             </p>
-            <p className="tabular-nums">
+            <p className="tabular-nums" aria-hidden>
               {screen.width}×{screen.height}
             </p>
           </div>
@@ -170,7 +170,7 @@ const Index = () => {
                 <User className="h-8 w-8" aria-hidden />
               </div>
               <h2 className="text-2xl font-bold text-textColor">{t.welcomeHeading}</h2>
-              <p className="text-textColor/70">{t.welcomeBody}</p>
+              <p className="text-textColor/80">{t.welcomeBody}</p>
             </div>
           </div>
         ) : (
@@ -219,8 +219,14 @@ const Index = () => {
             >
               <Minus className="h-5 w-5" aria-hidden />
             </Button>
-            <span className="min-w-[2ch] text-center text-sm font-semibold tabular-nums text-textColor">
+            <span
+              className="min-w-[2ch] text-center text-sm font-semibold tabular-nums text-textColor"
+              aria-hidden
+            >
               {users.length}
+            </span>
+            <span role="status" aria-live="polite" className="sr-only">
+              {t.learnersOnScreen(users.length)}
             </span>
             <Button
               onClick={addUser}
