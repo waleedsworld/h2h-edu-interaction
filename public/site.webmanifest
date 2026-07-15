@@ -1,0 +1,26 @@
+{
+  "name": "Insaan se Insaan — Human to Human",
+  "short_name": "Insaan se Insaan",
+  "description": "A calm split-screen classroom canvas that gives every learner a panel and lights up in real time as voices come alive. Urdu + English, fully responsive.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#006D77",
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "/og-image.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

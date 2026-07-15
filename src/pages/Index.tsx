@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { User, Settings, Plus, Minus, Maximize2, Minimize2 } from "lucide-react";
@@ -7,10 +7,14 @@ import { STRINGS, type Lang } from "@/lib/i18n";
 import { useMicLevel } from "@/hooks/use-mic-level";
 import { usePersistentState } from "@/hooks/use-persistent-state";
 import { useFullscreen } from "@/hooks/use-fullscreen";
-import SettingsPanel, { type AudioMode } from "@/components/SettingsPanel";
+import { type AudioMode } from "@/components/SettingsPanel";
 import { HEADER_H, computeMaxUsers, getGridLayout } from "@/lib/layout";
 import { useExperiment } from "@/hooks/use-experiment";
 import { EXPERIMENTS } from "@/lib/experiments";
+
+// The settings sheet is only needed on demand, so keep it out of the
+// initial bundle and load it the first time the user opens it.
+const SettingsPanel = lazy(() => import("@/components/SettingsPanel"));
 
 interface UserPanel {
   id: number;
@@ -36,6 +40,8 @@ const Index = () => {
     (v): v is number => typeof v === "number" && v >= 0.5 && v <= 3,
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // Defer mounting (and downloading) the settings sheet until first opened.
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
 
   // Native fullscreen so the canvas can take over a projector or TV.
   const { isFullscreen, toggle: toggleFullscreen, supported: fullscreenSupported } =
@@ -138,7 +144,10 @@ const Index = () => {
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => setSettingsOpen(true)}
+          onClick={() => {
+            setSettingsLoaded(true);
+            setSettingsOpen(true);
+          }}
           aria-label={t.settings}
           className="text-white hover:bg-white/15 hover:text-white"
         >
@@ -257,18 +266,22 @@ const Index = () => {
         </div>
       </main>
 
-      <SettingsPanel
-        open={settingsOpen}
-        onOpenChange={setSettingsOpen}
-        t={t}
-        lang={lang}
-        onLangChange={setLang}
-        mode={mode}
-        onModeChange={setMode}
-        sensitivity={sensitivity}
-        onSensitivityChange={setSensitivity}
-        micStatus={micStatus}
-      />
+      {settingsLoaded && (
+        <Suspense fallback={null}>
+          <SettingsPanel
+            open={settingsOpen}
+            onOpenChange={setSettingsOpen}
+            t={t}
+            lang={lang}
+            onLangChange={setLang}
+            mode={mode}
+            onModeChange={setMode}
+            sensitivity={sensitivity}
+            onSensitivityChange={setSensitivity}
+            micStatus={micStatus}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };
