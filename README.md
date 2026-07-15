@@ -3,6 +3,17 @@
 > A calm, split‑screen classroom canvas that gives **every learner their own panel** — and lights each one up, in real time, the moment a voice comes alive. Built to be readable in **Urdu and English**, and to feel right on a phone, a tablet, or a projector at the front of the room.
 
 <p align="center">
+  <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-006D77.svg">
+  <img alt="React 18" src="https://img.shields.io/badge/React-18-006D77?logo=react&logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white">
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white">
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-3-38BDF8?logo=tailwindcss&logoColor=white">
+  <img alt="Node 18+" src="https://img.shields.io/badge/Node.js-18+-5FA04E?logo=nodedotjs&logoColor=white">
+  <img alt="RTL ready" src="https://img.shields.io/badge/RTL-ready-E29578">
+  <img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-E29578.svg">
+</p>
+
+<p align="center">
   <img src="docs/media/welcome.png" alt="Welcome screen with the Insaan se Insaan wordmark in Urdu" width="880">
 </p>
 
