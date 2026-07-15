@@ -22,8 +22,11 @@ describe("i18n STRINGS", () => {
   it("has a non-empty string for every key in every language", () => {
     for (const lang of LANGS) {
       for (const [key, value] of Object.entries(STRINGS[lang])) {
-        expect(typeof value, `${lang}.${key}`).toBe("string");
-        expect((value as string).length, `${lang}.${key}`).toBeGreaterThan(0);
+        // Some entries are formatter functions (e.g. count-aware strings);
+        // resolve them with a sample argument before asserting.
+        const resolved = typeof value === "function" ? value(1) : value;
+        expect(typeof resolved, `${lang}.${key}`).toBe("string");
+        expect((resolved as string).length, `${lang}.${key}`).toBeGreaterThan(0);
       }
     }
   });
