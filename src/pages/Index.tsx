@@ -6,31 +6,12 @@ import { toast } from "sonner";
 import { STRINGS, type Lang } from "@/lib/i18n";
 import { useMicLevel } from "@/hooks/use-mic-level";
 import SettingsPanel, { type AudioMode } from "@/components/SettingsPanel";
+import { HEADER_H, computeMaxUsers, getGridLayout } from "@/lib/layout";
 
 interface UserPanel {
   id: number;
   audioLevel: number;
 }
-
-const HEADER_H = 64;
-const MIN_ICON = 72;
-const MAX_PANEL = 300;
-
-const getGridLayout = (userCount: number, w: number, h: number) => {
-  const aspectRatio = w / Math.max(h, 1);
-  const cols = Math.max(1, Math.ceil(Math.sqrt(userCount * aspectRatio)));
-  const rows = Math.max(1, Math.ceil(userCount / cols));
-  const availableWidth = w / cols;
-  const availableHeight = h / rows;
-  const size = Math.min(MAX_PANEL, Math.max(MIN_ICON, Math.min(availableWidth, availableHeight) - 8));
-  return {
-    gridTemplateColumns: `repeat(${cols}, minmax(0, ${size}px))`,
-    gridTemplateRows: `repeat(${rows}, minmax(0, ${size}px))`,
-    gap: "8px",
-    justifyContent: "center",
-    alignContent: "center",
-  } as React.CSSProperties;
-};
 
 const Index = () => {
   const [lang, setLang] = useState<Lang>("ur");
@@ -46,7 +27,7 @@ const Index = () => {
     height: (typeof window !== "undefined" ? window.innerHeight : 768) - HEADER_H,
   });
 
-  const maxUsers = Math.max(1, Math.floor((screen.width * screen.height) / (MIN_ICON * MIN_ICON)));
+  const maxUsers = computeMaxUsers(screen.width, screen.height);
 
   // Keep the document direction in sync with the chosen language.
   useEffect(() => {
