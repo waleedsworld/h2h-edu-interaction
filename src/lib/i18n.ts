@@ -25,6 +25,8 @@ export const STRINGS = {
     micOn: "مائیکروفون آن — بولیں اور پینلز کو روشن ہوتے دیکھیں۔",
     listening: "سن رہا ہے",
     user: "صارف",
+    enterFullscreen: "پوری اسکرین",
+    exitFullscreen: "پوری اسکرین بند کریں",
   },
   en: {
     dir: "ltr" as const,
@@ -50,6 +52,8 @@ export const STRINGS = {
     micOn: "Mic is live — speak and watch the panels glow.",
     listening: "Listening",
     user: "Learner",
+    enterFullscreen: "Fullscreen",
+    exitFullscreen: "Exit fullscreen",
   },
 } as const;
 

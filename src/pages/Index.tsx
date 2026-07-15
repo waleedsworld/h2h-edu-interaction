@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { User, Settings, Plus, Minus } from "lucide-react";
+import { User, Settings, Plus, Minus, Maximize2, Minimize2 } from "lucide-react";
 import { toast } from "sonner";
 import { STRINGS, type Lang } from "@/lib/i18n";
 import { useMicLevel } from "@/hooks/use-mic-level";
+import { usePersistentState } from "@/hooks/use-persistent-state";
+import { useFullscreen } from "@/hooks/use-fullscreen";
 import SettingsPanel, { type AudioMode } from "@/components/SettingsPanel";
 import { HEADER_H, computeMaxUsers, getGridLayout } from "@/lib/layout";
 
@@ -14,10 +16,28 @@ interface UserPanel {
 }
 
 const Index = () => {
-  const [lang, setLang] = useState<Lang>("ur");
-  const [mode, setMode] = useState<AudioMode>("demo");
-  const [sensitivity, setSensitivity] = useState(1.4);
+  // Classroom preferences persist across reloads so a teacher's setup — chosen
+  // language, audio source, and sensitivity — is remembered between sessions.
+  const [lang, setLang] = usePersistentState<Lang>(
+    "h2h.lang",
+    "ur",
+    (v): v is Lang => v === "ur" || v === "en",
+  );
+  const [mode, setMode] = usePersistentState<AudioMode>(
+    "h2h.mode",
+    "demo",
+    (v): v is AudioMode => v === "mic" || v === "demo",
+  );
+  const [sensitivity, setSensitivity] = usePersistentState<number>(
+    "h2h.sensitivity",
+    1.4,
+    (v): v is number => typeof v === "number" && v >= 0.5 && v <= 3,
+  );
   const [settingsOpen, setSettingsOpen] = useState(false);
+
+  // Native fullscreen so the canvas can take over a projector or TV.
+  const { isFullscreen, toggle: toggleFullscreen, supported: fullscreenSupported } =
+    useFullscreen();
 
   const t = STRINGS[lang];
 
@@ -57,7 +77,7 @@ const Index = () => {
       }
       prevMicStatus.current = micStatus;
     }
-  }, [micStatus, t.micDenied, t.micOn]);
+  }, [micStatus, t.micDenied, t.micOn, setMode]);
 
   // Drive the panels: real mic loudness in mic mode, gentle simulation in demo mode.
   useEffect(() => {
@@ -112,13 +132,33 @@ const Index = () => {
 
         <h1 className="urdu truncate text-xl font-bold sm:text-2xl">{t.title}</h1>
 
-        <div className="min-w-[90px] text-end text-[11px] leading-tight opacity-90 sm:text-xs">
-          <p>
-            {t.maxUsers}: <span className="tabular-nums font-semibold">{maxUsers}</span>
-          </p>
-          <p className="tabular-nums">
-            {screen.width}×{screen.height}
-          </p>
+        <div className="flex items-center gap-1">
+          {/* Fullscreen toggle — hidden where the browser can't grant it. */}
+          {fullscreenSupported && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? t.exitFullscreen : t.enterFullscreen}
+              aria-pressed={isFullscreen}
+              className="text-white hover:bg-white/15 hover:text-white"
+            >
+              {isFullscreen ? (
+                <Minimize2 className="h-5 w-5" aria-hidden />
+              ) : (
+                <Maximize2 className="h-5 w-5" aria-hidden />
+              )}
+            </Button>
+          )}
+
+          <div className="min-w-[90px] text-end text-[11px] leading-tight opacity-90 sm:text-xs">
+            <p>
+              {t.maxUsers}: <span className="tabular-nums font-semibold">{maxUsers}</span>
+            </p>
+            <p className="tabular-nums">
+              {screen.width}×{screen.height}
+            </p>
+          </div>
         </div>
       </header>
 
